@@ -12,3 +12,6 @@ __pycache__/
 # 公開しないもの
 BGM/
 *.xlsx
+
+samples/out/
+samples/cache/
