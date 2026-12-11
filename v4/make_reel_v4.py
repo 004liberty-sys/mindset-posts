@@ -8,7 +8,8 @@
   絵がない場面は、仮の背景に「visual」の文を出す（試しのため）。
 出力: v4/out/ep_01.mp4 と ep_01_script.txt
 
-声・BGM・読み方の辞書は、今の make_reel.py と同じもの（secrets/openai_key.txt, BGM/, readings.json）を使う。
+声と読み方の辞書は、今の make_reel.py と同じもの（secrets/openai_key.txt, readings.json）を使う。
+BGMは入れない（USE_BGM を True にすると BGM/ の最初の mp3 を小さく流す）。
 """
 import json
 import math
@@ -30,6 +31,7 @@ GAP = 0.25          # 場面と場面のあいだの間（秒）
 LAW_MIN = 1.4       # 黒背景の場面の最短の長さ（秒）
 END_HOLD = 1.2      # 最後の場面の余韻（秒）
 TEMPO = 1.1         # 声の速さ（今のリールと同じ）
+USE_BGM = False     # BGMは入れない（声だけ）。入れるときは True にする（BGM/ の最初の mp3 を使う）
 BRAND = "@mind.set.jp"
 BOTTOM = 1480       # 字幕の下端（これより下はインスタの表示やアカウント名に使う）
 WHITE = (255, 255, 255, 255)
@@ -277,7 +279,7 @@ def main(ep, dry):
 
     # 声とBGMを重ねて仕上げる
     out = out_dir / f"ep_{ep:02d}.mp4"
-    bgm = sorted((ROOT / "BGM").glob("*.mp3")) if (ROOT / "BGM").exists() else []
+    bgm = sorted((ROOT / "BGM").glob("*.mp3")) if USE_BGM and (ROOT / "BGM").exists() else []
     cmd = [ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(silent), "-i", str(voice_wav)]
     if bgm:
         cmd += ["-stream_loop", "-1", "-i", str(bgm[0]), "-filter_complex",
